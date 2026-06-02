@@ -1,0 +1,37 @@
+{
+  "manifest_version": 3,
+  "name": "ZenCalendar Tab",
+  "version": "1.0",
+  "description": "A beautiful new tab page featuring your Google Calendar, daily inspiration, and focus tools.",
+  "icons": {
+    "128": "images/icon-128.png"
+  },
+  "chrome_url_overrides": {
+    "newtab": "newtab.html"
+  },
+  "permissions": [
+    "identity",
+    "storage",
+    "alarms",
+    "declarativeNetRequest",
+    "notifications"
+  ],
+  "host_permissions": [
+    "https://zen-calender-wallpaper.shashankmechana2001.workers.dev/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "oauth2": {
+    "client_id": "367601436839-ehtb89s6dp1bbfefm9mflj37b6q43dfq.apps.googleusercontent.com",
+    "scopes": [
+      "openid",
+      "profile",
+      "email",
+      "https://www.googleapis.com/auth/calendar.readonly"
+    ]
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self';"
+  }
+}

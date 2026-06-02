@@ -1,0 +1,615 @@
+/* ==========================================================================
+   1. Core Reset & Base Styles
+   ========================================================================== */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Inter', sans-serif;
+  color: #ffffff;
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden; /* <--- This absolutely kills all scrollbars */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  
+  /* Critical structural settings for dynamic background images */
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-attachment: fixed;
+  
+  /* Smooth fading transition when changing tabs */
+  transition: background-image 0.3s ease-in-out; 
+}
+
+/* Subtle dark tint over the wallpaper to elevate text contrast */
+.background-overlay {
+  position: fixed; /* <--- Changed from absolute to fixed */
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.15);
+  z-index: 1;
+}
+
+/* ==========================================================================
+   2. Layout Structure & Containers
+   ========================================================================== */
+
+/* Top-Left Branding Placement */
+.top-left-meta {
+  position: absolute;
+  top: 24px;
+  left: 24px;
+  z-index: 2;
+  opacity: 0.8;
+  font-size: 0.95rem;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+}
+
+/* Main Dashboard (Centered Time & Greeting) */
+.center-dashboard {
+  text-align: center;
+  z-index: 2;
+  user-select: none;
+}
+
+#clock {
+  font-size: 9.5rem; /* Slightly larger */
+  font-weight: 200;  /* Ultra-thin premium look */
+  letter-spacing: -4px;
+  line-height: 1;
+  text-shadow: 0 4px 30px rgba(0, 0, 0, 0.3); /* Soft shadow to ensure readability against light backgrounds */
+}
+
+#greeting {
+  font-size: 2.5rem;
+  font-weight: 300; /* Softer than the original 400 */
+  margin-top: 8px;
+  letter-spacing: 0px;
+  opacity: 0.85; /* Drops the hierarchy so the clock remains the hero */
+  text-shadow: 0 2px 15px rgba(0, 0, 0, 0.2);
+}
+
+/* Bottom Dashboard (Quotes Area) */
+.bottom-dashboard {
+  position: absolute;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  text-align: center;
+  max-width: 600px;
+  width: 90%;
+}
+
+#daily-quote {
+  font-size: 1.15rem;
+  font-weight: 400;
+  font-style: italic;
+  opacity: 0.9;
+  line-height: 1.4;
+}
+
+/* ==========================================================================
+   3. The Frosted-Glass Calendar Sidebar Widget
+   ========================================================================== */
+.calendar-sidebar {
+  position: absolute;
+  right: 24px;
+  top: 24px;
+  bottom: 24px;
+  width: 340px;
+  z-index: 2;
+  
+  /* Glassmorphism engine: Transparency + Blur */
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 16px;
+  box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.25);
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.3s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.3s ease;
+}
+
+/* Class to handle collapsing the sidebar smoothly later */
+.calendar-sidebar.collapsed {
+  transform: translateX(calc(100% + 40px));
+  opacity: 0;
+}
+
+/* Sidebar Header Layout */
+.calendar-header {
+  padding: 20px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.calendar-header h3 {
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+}
+
+#toggle-sidebar-btn {
+  background: transparent;
+  border: none;
+  color: #ffffff;
+  font-size: 1.5rem;
+  cursor: pointer;
+  opacity: 0.6;
+  line-height: 1;
+  transition: opacity 0.2s ease;
+}
+
+#toggle-sidebar-btn:hover {
+  opacity: 1;
+}
+
+/* Scrollable Calendar Body Engine */
+.calendar-body {
+  flex: 1;
+  padding: 12px 24px 24px 24px;
+  overflow-y: auto;
+}
+
+/* Custom Scrollbar Styles for the UI Viewport */
+.calendar-body::-webkit-scrollbar {
+  width: 6px;
+}
+.calendar-body::-webkit-scrollbar-track {
+  background: transparent;
+}
+.calendar-body::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 10px;
+}
+
+/* States & Inner Dynamic Content Layouts */
+.loading-state {
+  text-align: center;
+  padding-top: 40px;
+  font-style: italic;
+  opacity: 0.7;
+}
+
+.events-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 8px;
+}
+
+/* Individual Event Cards */
+/* ==========================================================================
+   5. Smooth Calendar Event Details (Accordion)
+   ========================================================================== */
+
+.event-item {
+  background: rgba(255, 255, 255, 0.08);
+  border-left: 4px solid #38bdf8;
+  border-radius: 4px 8px 8px 4px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+  
+  /* Required to keep the accordion tight */
+  display: flex;
+  flex-direction: column;
+  overflow: hidden; 
+}
+
+.event-item:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+/* Top Visible Section */
+.event-summary {
+  padding: 12px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.summary-left {
+  display: flex;
+  flex-direction: column;
+}
+
+/* The arrow indicator */
+.summary-chevron {
+  opacity: 0.5;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex;
+  align-items: center;
+}
+
+/* The Magic CSS Grid Accordion Trick */
+.event-details-wrapper {
+  display: grid;
+  grid-template-rows: 0fr; /* Starts collapsed */
+  transition: grid-template-rows 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.event-details-inner {
+  overflow: hidden; /* Hides content when rows are 0fr */
+  padding: 0 14px; /* Only horizontal padding initially */
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* --- THE EXPANDED STATE --- */
+.event-item.expanded {
+  background: rgba(255, 255, 255, 0.15); /* Slightly brighter when open */
+}
+
+/* Flip the arrow */
+.event-item.expanded .summary-chevron {
+  transform: rotate(180deg);
+  opacity: 1;
+}
+
+/* Smoothly grow the height */
+.event-item.expanded .event-details-wrapper {
+  grid-template-rows: 1fr;
+}
+
+/* Fade in the content and add bottom padding */
+.event-item.expanded .event-details-inner {
+  padding-bottom: 14px;
+  opacity: 1;
+}
+
+/* --- Interior Styling --- */
+.detail-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.detail-row svg {
+  opacity: 0.7;
+}
+
+/* The new bold Meet button */
+.meet-action-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #38bdf8;
+  color: #111827;
+  padding: 10px 12px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: opacity 0.2s ease, transform 0.1s ease;
+  margin-top: 4px;
+  box-shadow: 0 4px 12px rgba(56, 189, 248, 0.2);
+}
+
+.meet-action-btn:hover {
+  opacity: 0.9;
+}
+.meet-action-btn:active {
+  transform: scale(0.98);
+}
+
+.event-desc {
+  font-size: 0.85rem;
+  opacity: 0.8;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+/* ==========================================================================
+   4. Focus Mode Dropdown Widget
+   ========================================================================== */
+
+/* Container and Trigger */
+/* .focus-dropdown-container {
+  position: relative;
+} */
+
+.dropdown-trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  padding: 8px 12px;
+  border-radius: 8px;
+  transition: background 0.2s ease;
+}
+
+.dropdown-trigger:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.timer-display {
+  color: #38bdf8;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+.arrow-icon {
+  font-size: 0.7rem;
+  opacity: 0.7;
+  transition: transform 0.2s ease;
+}
+
+
+/* Glassmorphism Dropdown Menu */
+/* Glassmorphism Dropdown Menu - Upgraded */
+.focus-dropdown-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  margin-top: 16px; /* More space from the trigger */
+  width: 320px; /* Slightly wider for a premium feel */
+  padding: 24px; /* Generous padding (Macro-spacing) */
+  
+  /* Darker glass for better contrast with white text */
+  background: rgba(20, 20, 20, 0.4); 
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.08); /* Much more subtle border */
+  border-radius: 16px; /* Softer, rounder corners */
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35); /* Softer, wider, deeper shadow */
+  
+  /* Smooth Animation */
+  opacity: 0;
+  transform: translateY(-10px) scale(0.98); 
+  transition: opacity 0.3s cubic-bezier(0.2, 0, 0, 1), 
+              transform 0.3s cubic-bezier(0.2, 0, 0, 1);
+  pointer-events: none; 
+}
+
+/* This class will be added by JS to show it */
+.focus-dropdown-menu.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto; /* Enable clicks when visible */
+}
+
+/* Delete the old .hidden class logic or update it to be cleaner */
+.hidden {
+  display: none !important;
+}
+
+/* Forms & Inputs */
+.focus-dropdown-menu h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 16px;
+  letter-spacing: 0.3px;
+}
+
+.input-group {
+  margin-bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.input-group label {
+  font-size: 0.8rem;
+  opacity: 0.8;
+}
+
+.input-group input {
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 6px;
+  padding: 8px 12px;
+  color: #fff;
+  font-family: inherit;
+  font-size: 0.9rem;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+/* Remove default arrows from the number input */
+.input-group input[type="number"]::-webkit-inner-spin-button,
+.input-group input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Chrome, Safari, Edge, Opera */
+.input-group input[type="number"]::-webkit-inner-spin-button,
+.input-group input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.input-group input:focus {
+  border-color: #38bdf8;
+}
+
+.current-note {
+  font-size: 0.9rem;
+  margin-bottom: 16px;
+  line-height: 1.4;
+  opacity: 0.9;
+}
+
+/* Buttons */
+.focus-btn-primary {
+  display: block;
+  width: 100%; /* Makes it stretch nicely across the menu */
+  padding: 12px; /* Gives the text breathing room */
+  margin-top: 16px;
+  background-color: #38bdf8;
+  color: #111827;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  transition: background-color 0.2s ease, transform 0.1s ease;
+  box-shadow: 0 4px 12px rgba(56, 189, 248, 0.2); /* Soft blue glow */
+}
+/* Upgraded Danger/End Session Button */
+.focus-btn-danger {
+  display: block;
+  width: 100%; /* Stretches to match the Start button */
+  padding: 12px; /* Matches the breathing room of Start Session */
+  margin-top: 16px;
+  
+  /* Danger styling: Soft red background with bright text */
+  background-color: rgba(239, 68, 68, 0.15); 
+  color: #f87171; 
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  border-radius: 8px;
+  
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.2s ease;
+}
+
+/* Smooth Hover and Click States */
+.focus-btn-danger:hover {
+  background-color: rgba(239, 68, 68, 0.25); /* Slightly brighter red on hover */
+  transform: translateY(-1px); /* Gentle lift */
+}
+
+.focus-btn-danger:active {
+  transform: translateY(1px); /* Satisfying physical press effect */
+  background-color: rgba(239, 68, 68, 0.35);
+}
+
+.focus-btn-primary {
+  background: #38bdf8;
+  color: #111827;
+  box-shadow: 0 4px 12px rgba(56, 189, 248, 0.2);
+}
+
+.focus-btn-danger {
+  background: rgba(239, 68, 68, 0.2);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.focus-btn-primary:hover, .focus-btn-danger:hover {
+  opacity: 0.9;
+}
+.focus-btn-primary:active, .focus-btn-danger:active {
+  transform: scale(0.98);
+}
+
+/* Utility Classes */
+.hidden {
+  display: none !important;
+  opacity: 0;
+  pointer-events: none;
+}
+/* Links dynamically generated inside event descriptions */
+.desc-link {
+  color: #38bdf8;
+  text-decoration: none;
+  word-break: break-all; /* Prevents long URLs from blowing out the sidebar width */
+  transition: opacity 0.2s ease;
+}
+
+.desc-link:hover {
+  text-decoration: underline;
+  opacity: 0.9;
+}
+/* Class to handle collapsing the sidebar smoothly later */
+.calendar-sidebar.collapsed {
+  transform: translateX(calc(100% + 40px));
+  opacity: 0;
+  pointer-events: none; /* Prevents invisible clicks when hidden */
+}
+/* ==========================================================================
+   6. Calendar Toggle Button
+   ========================================================================== */
+.calendar-toggle-fab {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  
+  /* Glassmorphism to match the sidebar */
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  
+  color: #ffffff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  
+  /* Keeps it behind the open sidebar (which is z-index: 2) */
+  z-index: 1; 
+  transition: background 0.2s ease, transform 0.2s ease;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.calendar-toggle-fab:hover {
+  background: rgba(255, 255, 255, 0.2);
+  transform: scale(1.05);
+}
+
+.calendar-toggle-fab:active {
+  transform: scale(0.95);
+}
+/* ==========================================================================
+   7. Sidebar Footer & Sign Out
+   ========================================================================== */
+.calendar-footer {
+  padding: 12px 24px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.05); /* Slight darkening to ground the footer */
+  border-radius: 0 0 16px 16px;
+}
+
+.sign-out-btn {
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.5);
+  font-family: inherit;
+  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: color 0.2s ease, transform 0.1s ease;
+}
+
+.sign-out-btn:hover {
+  color: #f87171; /* A tasteful, muted red on hover */
+}
+
+.sign-out-btn:active {
+  transform: scale(0.96);
+}
