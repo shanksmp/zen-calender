@@ -1,0 +1,1 @@
+ZenCalendar Tab respects your privacy. This extension does not collect, store, or transmit any personal information or user data. All Google Calendar data and focus session metrics are accessed and stored locally on your device and are never shared with the developer or any third parties.
